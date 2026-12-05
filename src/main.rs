@@ -1,21 +1,22 @@
-use std::io;
+use std::env::args;
 use std::fs;
 
 fn read_file(file_name: &str) {
-    match fs::read_to_string(file_name.trim()) {
+    match fs::read_to_string(file_name) {
     Ok(content) => println!("{}", content),
-    Err(e) => eprintln!("paw: {}", e),
+    Err(e) => eprintln!("paw: cannot read '{}': {}", file_name, e),
     }
 }
 
 fn main() {
-    user_input();
+    arguments();
 }
 
-fn user_input() {
-    println!("");
-    let mut input = String::new();
-    io::stdin().read_line(&mut input).expect("Failed to readline");
+fn arguments() {
+    let arguments: Vec<String> = args().collect();
 
-    read_file(&input);
+    match arguments.get(1) {
+        Some(file_name) => read_file(file_name),
+        None => eprintln!("Usage: paw <filename>"),
+    }
 }
