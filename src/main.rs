@@ -5,6 +5,7 @@ use terminal_size::{terminal_size, Width};
 const BOLD: &str = "\x1b[1m";
 const RESET: &str = "\x1b[0m";
 const RED: &str = "\x1b[31m";
+const GRAY: &str = "\x1b[38;5;245m";
 
 fn read_file(file_name: &str, show_line_numbers: bool) {
     match fs::read_to_string(file_name) {
@@ -17,7 +18,7 @@ fn read_file(file_name: &str, show_line_numbers: bool) {
                 let mut number = 1;
 
                 for line in content.lines() {
-                    println!("{number}. {line}");
+                    println!("{GRAY}{number}.{RESET} {line}");
                     number += 1;
                 }
             } else {
