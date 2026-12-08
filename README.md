@@ -17,7 +17,7 @@ A simple command line file viewer written in Rust, inspired by Unix `cat` and `b
 Install using Cargo:
 
 ```bash
-cargo install paw
+cargo install paw-cli
 ```
 
 *Requires Rust and Cargo to be installed.*

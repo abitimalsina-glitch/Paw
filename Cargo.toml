@@ -1,6 +1,5 @@
-
 [package]
-name = "paw"
+name = "paw-cli"
 version = "0.1.0"
 edition = "2024"
 description = "A simple command-line file viewer written in Rust"
@@ -9,6 +8,10 @@ readme = "README.md"
 keywords = ["cli", "terminal", "file-viewer"]
 categories = ["command-line-utilities"]
 license = "MIT"
+
+[[bin]]
+name = "paw"
+path = "src/main.rs"
 
 [dependencies]
 terminal_size = "0.4.4"
