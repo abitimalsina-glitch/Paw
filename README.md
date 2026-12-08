@@ -53,7 +53,7 @@ paw -n hello.txt
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/paw.git
+git clone https://github.com/abitimalsina-glitch/paw.git
 cd paw
 ```
 
