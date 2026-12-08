@@ -1,6 +1,6 @@
 use std::env::args;
 use std::fs;
-use terminal_size::{terminal_size, Width};
+use terminal_size::{Width, terminal_size};
 
 const BOLD: &str = "\x1b[1m";
 const RESET: &str = "\x1b[0m";
@@ -51,7 +51,9 @@ fn arguments() {
         return;
     }
 
-    let show_line_numbers = arguments.iter().any(|argument| argument == "-N" || argument == "-n");
+    let show_line_numbers = arguments
+        .iter()
+        .any(|argument| argument == "-N" || argument == "-n");
 
     for argument in arguments.iter().skip(1) {
         if argument == "-N" || argument == "-n" {
