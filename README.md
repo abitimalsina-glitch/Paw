@@ -1,29 +1,32 @@
 # paw 🐾
 
-A lightweight command-line file viewer written in Rust.  
+**A lightweight command-line file viewer written in Rust.**
+
 Inspired by Unix `cat` and `bat`.
 
-[![Crates.io version](https://img.shields.io/crates/v/paw-cli.svg)](https://crates.io/crates/paw-cli)
+[![Crates.io](https://img.shields.io/crates/v/paw-cli.svg)](https://crates.io/crates/paw-cli)
 [![Downloads](https://img.shields.io/crates/d/paw-cli.svg)](https://crates.io/crates/paw-cli)
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/abitimalsina-glitch/Paw/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ---
 
 ## Overview
 
-`paw` is a simple terminal utility for reading and displaying file contents. It supports multiple files, optional line numbering, and terminal-aware output formatting.
+`paw` is a simple terminal utility for reading and displaying file contents.
+
+It supports multiple files, optional line numbering, terminal-aware output formatting, and readable error messages.
 
 Designed to be lightweight and straightforward, `paw` provides a convenient way to inspect files directly from your command line.
 
 ## Features
 
 - **Multiple file support:** Read multiple files in a single invocation.
-- **Line numbering:** Display line numbers using `-N` or `-n`.
+- **Line numbering:** Display line numbers using `-n` or `--number`.
 - **File headers:** Clearly identify each file in the output.
 - **Terminal-aware separators:** Adjust separator width to the terminal size.
-- **Colored errors:** Distinguish file errors from regular output.
+- **Colored output:** Distinguish file headers, line numbers, and errors.
 - **Error handling:** Continue processing remaining files when a file cannot be read.
-- **Nested paths:** Read files from different directories using relative or absolute paths.
+- **Flexible paths:** Read files using relative or absolute paths.
 
 ## Installation
 
@@ -44,7 +47,7 @@ This installs the `paw` executable.
 The general command syntax is:
 
 ```bash
-paw [OPTIONS] <FILE>...
+paw [OPTIONS] [FILES]...
 ```
 
 ### Display a file
@@ -62,19 +65,19 @@ paw hello.txt world.txt
 ### Display line numbers
 
 ```bash
-paw -N hello.txt
+paw -n hello.txt
 ```
 
-The `-n` alias is also supported:
+Alternatively:
 
 ```bash
-paw -n hello.txt
+paw --number hello.txt
 ```
 
 ### Combine options with multiple files
 
 ```bash
-paw -N hello.txt world.txt
+paw -n hello.txt world.txt
 ```
 
 ### Read files from different directories
@@ -83,12 +86,26 @@ paw -N hello.txt world.txt
 paw documents/notes.txt projects/readme.md
 ```
 
+### View available options
+
+```bash
+paw --help
+```
+
+### Display the installed version
+
+```bash
+paw --version
+```
+
 ## Command Reference
 
 | Option | Description |
 |---|---|
-| `-N` | Display line numbers |
-| `-n` | Alias for `-N` |
+| `-n` | Display line numbers |
+| `--number` | Display line numbers |
+| `-h`, `--help` | Display help information |
+| `-V`, `--version` | Display version information |
 
 **Arguments:** One or more file paths can be supplied.
 
@@ -99,7 +116,7 @@ paw documents/notes.txt projects/readme.md
 - Displays the filename before its contents.
 - Uses separators to distinguish file output.
 - Adjusts separator width based on terminal dimensions.
-- Displays file-reading errors in a different color.
+- Displays file-reading errors separately from regular output.
 - Continues processing other files if one file cannot be read.
 
 ## Building from Source
@@ -136,19 +153,19 @@ target/release/paw
 
 ## Development
 
-To format the source code:
+Format the source code:
 
 ```bash
 cargo fmt
 ```
 
-To run the test suite:
+Run the test suite:
 
 ```bash
 cargo test
 ```
 
-To check the project for common mistakes and potential improvements:
+Check the project for common mistakes and potential improvements:
 
 ```bash
 cargo clippy
@@ -156,10 +173,10 @@ cargo clippy
 
 ## Dependencies
 
-`paw` uses a small set of dependencies.
+`paw` uses a small set of dependencies:
 
-- [Rust](https://www.rust-lang.org/)
-- [terminal_size](https://crates.io/crates/terminal_size)
+- [Clap](https://crates.io/crates/clap) - Command-line argument parsing.
+- [terminal_size](https://crates.io/crates/terminal_size) - Terminal dimension detection.
 
 ## Contributing
 
@@ -171,7 +188,7 @@ Contributions, bug reports, and suggestions are welcome.
 4. Run the formatter and tests.
 5. Submit a pull request.
 
-For larger changes, consider opening an issue first to discuss the proposed change.
+For larger changes, consider opening an issue first to discuss the proposed changes.
 
 ## License
 
