@@ -1,5 +1,6 @@
 mod cli;
 mod file;
+mod syntax; 
 
 use clap::Parser;
 use cli::Cli; //Importing "Cli" struct from cli.rs
