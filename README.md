@@ -12,19 +12,21 @@ Inspired by Unix `cat` and `bat`.
 
 ## Overview
 
-`paw` is a simple terminal utility for reading and displaying file contents.
+`paw` is a lightweight terminal utility for reading and displaying file contents.
 
-It supports multiple files, optional line numbering, terminal-aware output formatting, and readable error messages.
+It supports multiple files, syntax highlighting, optional line numbering, terminal-aware output formatting, and readable error messages.
 
-Designed to be lightweight and straightforward, `paw` provides a convenient way to inspect files directly from your command line.
+With adaptive Catppuccin themes, `paw` automatically selects a suitable syntax highlighting theme based on your terminal's background.
 
 ## Features
 
+- **Syntax highlighting:** Highlight source code using Syntect.
+- **Adaptive themes:** Automatically select Catppuccin Mocha or Catppuccin Latte based on terminal appearance.
 - **Multiple file support:** Read multiple files in a single invocation.
 - **Line numbering:** Display line numbers using `-n` or `--number`.
 - **File headers:** Clearly identify each file in the output.
 - **Terminal-aware separators:** Adjust separator width to the terminal size.
-- **Colored output:** Distinguish file headers, line numbers, and errors.
+- **Colored output:** Distinguish file headers, line numbers, syntax, and errors.
 - **Error handling:** Continue processing remaining files when a file cannot be read.
 - **Flexible paths:** Read files using relative or absolute paths.
 
@@ -98,6 +100,52 @@ paw --help
 paw --version
 ```
 
+## Syntax Highlighting
+
+`paw` uses Syntect to provide syntax highlighting for supported programming languages.
+
+The language is detected using the file extension.
+
+### Adaptive Themes
+
+`paw` uses Catppuccin themes and automatically detects the terminal's appearance.
+
+| Terminal appearance | Theme |
+|---|---|
+| Dark | Catppuccin Mocha |
+| Light | Catppuccin Latte |
+| Detection unavailable | Catppuccin Mocha |
+
+The terminal's original background is preserved. `paw` only applies foreground syntax colors.
+
+## Pipeline Usage
+
+`paw` can send its output to other Unix command-line utilities.
+
+### Display the first 20 lines
+
+```bash
+paw src/main.rs | head -20
+```
+
+### Count output lines
+
+```bash
+paw src/main.rs | wc -l
+```
+
+### Search file contents
+
+```bash
+paw src/main.rs | grep "fn main"
+```
+
+### Combine commands
+
+```bash
+paw src/main.rs | head -20 | wc -l
+```
+
 ## Command Reference
 
 | Option | Description |
@@ -116,6 +164,7 @@ paw --version
 - Displays the filename before its contents.
 - Uses separators to distinguish file output.
 - Adjusts separator width based on terminal dimensions.
+- Applies syntax highlighting to supported file types.
 - Displays file-reading errors separately from regular output.
 - Continues processing other files if one file cannot be read.
 
@@ -173,10 +222,13 @@ cargo clippy
 
 ## Dependencies
 
-`paw` uses a small set of dependencies:
+`paw` uses the following Rust crates:
 
 - [Clap](https://crates.io/crates/clap) - Command-line argument parsing.
 - [terminal_size](https://crates.io/crates/terminal_size) - Terminal dimension detection.
+- [Syntect](https://crates.io/crates/syntect) - Syntax highlighting.
+- [two-face](https://crates.io/crates/two-face) - Additional syntax definitions and embedded themes.
+- [terminal-colorsaurus](https://crates.io/crates/terminal-colorsaurus) - Terminal color scheme detection.
 
 ## Contributing
 

@@ -1,8 +1,8 @@
 [package]
 name = "paw-cli"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
-description = "A simple command-line file viewer written in Rust"
+description = "A lightweight command-line file viewer with adaptive syntax highlighting"
 repository = "https://github.com/abitimalsina-glitch/Paw"
 readme = "README.md"
 keywords = ["cli", "terminal", "file-viewer"]
