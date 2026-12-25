@@ -2,9 +2,9 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 use syntect::easy::HighlightLines;
-use syntect::util::{as_24_bit_terminal_escaped, LinesWithEndings};
+use syntect::util::{LinesWithEndings, as_24_bit_terminal_escaped};
 
-use terminal_colorsaurus::{theme_mode, QueryOptions, ThemeMode};
+use terminal_colorsaurus::{QueryOptions, ThemeMode, theme_mode};
 use two_face::theme::EmbeddedThemeName;
 
 fn detect_theme() -> EmbeddedThemeName {
@@ -54,4 +54,3 @@ pub fn highlight_content(content: &str, file_name: &str) -> String {
 
     output
 }
-

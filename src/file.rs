@@ -1,17 +1,13 @@
+use crate::syntax::highlight_content;
 use std::fs;
 use terminal_size::{Width, terminal_size};
-use crate::syntax::highlight_content;
 
 const BOLD: &str = "\x1b[1m";
 const RESET: &str = "\x1b[0m";
 const RED: &str = "\x1b[31m";
 const GRAY: &str = "\x1b[38;5;245m";
 
-pub fn read_file(
-    file_name: &str,
-    show_line_numbers: bool,
-    plain: bool,
-) -> bool {
+pub fn read_file(file_name: &str, show_line_numbers: bool, plain: bool) -> bool {
     match fs::read_to_string(file_name) {
         Ok(content) => {
             print_separator();

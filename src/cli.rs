@@ -1,11 +1,7 @@
 use clap::Parser;
 
 #[derive(Parser)]
-#[command(
-    name = "paw",
-    version,
-    about = "A simple terminal file viewer"
-)]
+#[command(name = "paw", version, about = "A simple terminal file viewer")]
 pub struct Cli {
     /// Files to display
     pub files: Vec<String>,
