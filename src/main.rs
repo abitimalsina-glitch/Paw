@@ -1,15 +1,23 @@
 mod cli;
 mod file;
-mod syntax; 
+mod syntax;
 
 use clap::Parser;
-use cli::Cli; //Importing "Cli" struct from cli.rs
-use file::read_file; // Imports "read_file" function from file.rs
+use cli::Cli;
+use file::read_file;
 
 fn main() {
     let cli = Cli::parse();
 
+    let mut failed = false;
+
     for file_name in cli.files {
-        read_file(&file_name, cli.number);
+        if !read_file(&file_name, cli.number, cli.plain) {
+            failed = true;
+        }
+    }
+
+    if failed {
+        std::process::exit(1);
     }
 }

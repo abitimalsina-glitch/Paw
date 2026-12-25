@@ -1,6 +1,6 @@
 [package]
 name = "paw-cli"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 description = "A lightweight command-line file viewer with adaptive syntax highlighting"
 repository = "https://github.com/abitimalsina-glitch/Paw"

@@ -14,7 +14,7 @@ Inspired by Unix `cat` and `bat`.
 
 `paw` is a lightweight terminal utility for reading and displaying file contents.
 
-It supports multiple files, syntax highlighting, optional line numbering, terminal-aware output formatting, and readable error messages.
+It supports multiple files, syntax highlighting, optional line numbering, plain output, terminal-aware formatting, and readable error messages.
 
 With adaptive Catppuccin themes, `paw` automatically selects a suitable syntax highlighting theme based on your terminal's background.
 
@@ -24,10 +24,13 @@ With adaptive Catppuccin themes, `paw` automatically selects a suitable syntax h
 - **Adaptive themes:** Automatically select Catppuccin Mocha or Catppuccin Latte based on terminal appearance.
 - **Multiple file support:** Read multiple files in a single invocation.
 - **Line numbering:** Display line numbers using `-n` or `--number`.
+- **Plain output:** Disable syntax highlighting using `-p` or `--plain`.
+- **Combined options:** Combine short flags, such as `-np`.
 - **File headers:** Clearly identify each file in the output.
 - **Terminal-aware separators:** Adjust separator width to the terminal size.
 - **Colored output:** Distinguish file headers, line numbers, syntax, and errors.
 - **Error handling:** Continue processing remaining files when a file cannot be read.
+- **Exit codes:** Return a non-zero exit status when one or more files cannot be read.
 - **Flexible paths:** Read files using relative or absolute paths.
 
 ## Installation
@@ -76,10 +79,34 @@ Alternatively:
 paw --number hello.txt
 ```
 
-### Combine options with multiple files
+### Disable syntax highlighting
+
+Use plain mode to display file contents without syntax highlighting:
 
 ```bash
-paw -n hello.txt world.txt
+paw -p hello.txt
+```
+
+Alternatively:
+
+```bash
+paw --plain hello.txt
+```
+
+### Combine options
+
+Short options can be combined:
+
+```bash
+paw -np hello.txt
+```
+
+This displays line numbers without syntax highlighting.
+
+You can also specify options separately:
+
+```bash
+paw -n -p hello.txt
 ```
 
 ### Read files from different directories
@@ -118,6 +145,16 @@ The language is detected using the file extension.
 
 The terminal's original background is preserved. `paw` only applies foreground syntax colors.
 
+### Plain Mode
+
+Plain mode disables syntax highlighting while preserving other output formatting, including line numbers and file headers.
+
+```bash
+paw --plain src/main.rs
+```
+
+This is useful when you want readable, unhighlighted output or need to process file contents through other command-line utilities.
+
 ## Pipeline Usage
 
 `paw` can send its output to other Unix command-line utilities.
@@ -137,14 +174,16 @@ paw src/main.rs | wc -l
 ### Search file contents
 
 ```bash
-paw src/main.rs | grep "fn main"
+paw -p src/main.rs | grep "fn main"
 ```
 
 ### Combine commands
 
 ```bash
-paw src/main.rs | head -20 | wc -l
+paw -p src/main.rs | head -20 | wc -l
 ```
+
+Plain mode is recommended when piping output because it avoids syntax-highlighting escape sequences.
 
 ## Command Reference
 
@@ -152,10 +191,48 @@ paw src/main.rs | head -20 | wc -l
 |---|---|
 | `-n` | Display line numbers |
 | `--number` | Display line numbers |
+| `-p` | Disable syntax highlighting |
+| `--plain` | Disable syntax highlighting |
 | `-h`, `--help` | Display help information |
 | `-V`, `--version` | Display version information |
 
 **Arguments:** One or more file paths can be supplied.
+
+## Error Handling
+
+`paw` reports file-reading errors to standard error (`stderr`).
+
+For example:
+
+```bash
+paw missing.txt
+```
+
+Output:
+
+```text
+paw: cannot read 'missing.txt': No such file or directory (os error 2)
+```
+
+When processing multiple files, `paw` continues reading the remaining files even if one or more files cannot be accessed.
+
+### Exit Codes
+
+`paw` uses exit codes to communicate execution status to the operating system and other programs.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | All files were read successfully |
+| `1` | One or more files could not be read |
+
+For example:
+
+```bash
+paw hello.txt missing.txt
+echo $?
+```
+
+The program returns `1` because at least one file failed to load.
 
 ## Output Behavior
 
@@ -165,8 +242,10 @@ paw src/main.rs | head -20 | wc -l
 - Uses separators to distinguish file output.
 - Adjusts separator width based on terminal dimensions.
 - Applies syntax highlighting to supported file types.
+- Supports plain output without syntax highlighting.
 - Displays file-reading errors separately from regular output.
 - Continues processing other files if one file cannot be read.
+- Returns an appropriate exit status after processing all supplied files.
 
 ## Building from Source
 
@@ -218,6 +297,12 @@ Check the project for common mistakes and potential improvements:
 
 ```bash
 cargo clippy
+```
+
+For stricter linting:
+
+```bash
+cargo clippy -- -D warnings
 ```
 
 ## Dependencies

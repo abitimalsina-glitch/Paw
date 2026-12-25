@@ -13,4 +13,7 @@ pub struct Cli {
     /// Number all output lines
     #[arg(short = 'n', long = "number")]
     pub number: bool,
+
+    #[arg(short = 'p', long = "plain")]
+    pub plain: bool,
 }
