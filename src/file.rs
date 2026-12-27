@@ -58,14 +58,12 @@ fn print_content(
     };
 
     // Display decorations only in an interactive terminal.
-    if stdout_is_terminal {
-        if let Some(file_name) = file_name {
-            print_separator();
-            println!("File Name: {BOLD}{file_name}{RESET}");
-            print_separator();
-        }
+    if stdout_is_terminal && let Some(file_name) = file_name {
+        print_separator();
+        println!("File Name: {BOLD}{file_name}{RESET}");
+        print_separator();
     }
-
+    
     // Display contents with optional line numbering.
     if show_line_numbers {
         for (index, line) in output.lines().enumerate() {
