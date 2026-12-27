@@ -1,8 +1,8 @@
-# paw 🐾
+# Paw 🐾
 
 **A lightweight command-line file viewer written in Rust.**
 
-Inspired by Unix `cat` and `bat`.
+Inspired by Unix `cat` and [`bat`](https://github.com/sharkdp/bat).
 
 [![Crates.io](https://img.shields.io/crates/v/paw-cli.svg)](https://crates.io/crates/paw-cli)
 [![Downloads](https://img.shields.io/crates/d/paw-cli.svg)](https://crates.io/crates/paw-cli)
@@ -14,28 +14,32 @@ Inspired by Unix `cat` and `bat`.
 
 `paw` is a lightweight terminal utility for reading and displaying file contents.
 
-It supports multiple files, syntax highlighting, optional line numbering, plain output, terminal-aware formatting, and readable error messages.
+It supports multiple files, syntax highlighting, optional line numbering, plain output, standard input, and Unix pipelines.
 
 With adaptive Catppuccin themes, `paw` automatically selects a suitable syntax highlighting theme based on your terminal's background.
+
+Paw also detects whether standard output is connected to a terminal. It automatically disables terminal decorations and syntax highlighting when output is redirected or piped, keeping command-line workflows clean.
 
 ## Features
 
 - **Syntax highlighting:** Highlight source code using Syntect.
 - **Adaptive themes:** Automatically select Catppuccin Mocha or Catppuccin Latte based on terminal appearance.
-- **Multiple file support:** Read multiple files in a single invocation.
+- **Multiple files:** Read multiple files in a single invocation.
+- **Standard input:** Read content from stdin, including Unix pipelines.
 - **Line numbering:** Display line numbers using `-n` or `--number`.
 - **Plain output:** Disable syntax highlighting using `-p` or `--plain`.
 - **Combined options:** Combine short flags, such as `-np`.
-- **File headers:** Clearly identify each file in the output.
-- **Terminal-aware separators:** Adjust separator width to the terminal size.
-- **Colored output:** Distinguish file headers, line numbers, syntax, and errors.
+- **File headers:** Clearly identify files in terminal output.
+- **Terminal-aware formatting:** Detect terminal output and adjust formatting accordingly.
+- **Dynamic separators:** Adjust separator width to terminal dimensions.
+- **Colored output:** Distinguish headers, line numbers, syntax, and errors.
 - **Error handling:** Continue processing remaining files when a file cannot be read.
 - **Exit codes:** Return a non-zero exit status when one or more files cannot be read.
-- **Flexible paths:** Read files using relative or absolute paths.
+- **Flexible paths:** Support relative and absolute file paths.
 
 ## Installation
 
-Install `paw` using Cargo:
+Install Paw using Cargo:
 
 ```bash
 cargo install paw-cli
@@ -48,8 +52,6 @@ This installs the `paw` executable.
 - Cargo
 
 ## Usage
-
-The general command syntax is:
 
 ```bash
 paw [OPTIONS] [FILES]...
@@ -80,8 +82,6 @@ paw --number hello.txt
 ```
 
 ### Disable syntax highlighting
-
-Use plain mode to display file contents without syntax highlighting:
 
 ```bash
 paw -p hello.txt
@@ -115,6 +115,20 @@ paw -n -p hello.txt
 paw documents/notes.txt projects/readme.md
 ```
 
+### Read from standard input
+
+Paw can read content directly from stdin.
+
+```bash
+cat hello.txt | paw
+```
+
+You can also pipe output from another command:
+
+```bash
+echo "Hello, Paw!" | paw
+```
+
 ### View available options
 
 ```bash
@@ -129,13 +143,13 @@ paw --version
 
 ## Syntax Highlighting
 
-`paw` uses Syntect to provide syntax highlighting for supported programming languages.
+Paw uses Syntect to provide syntax highlighting for supported programming languages.
 
 The language is detected using the file extension.
 
 ### Adaptive Themes
 
-`paw` uses Catppuccin themes and automatically detects the terminal's appearance.
+Paw uses Catppuccin themes and automatically detects the terminal's appearance.
 
 | Terminal appearance | Theme |
 |---|---|
@@ -143,21 +157,27 @@ The language is detected using the file extension.
 | Light | Catppuccin Latte |
 | Detection unavailable | Catppuccin Mocha |
 
-The terminal's original background is preserved. `paw` only applies foreground syntax colors.
+The terminal's original background is preserved. Paw only applies foreground syntax colors.
 
 ### Plain Mode
 
-Plain mode disables syntax highlighting while preserving other output formatting, including line numbers and file headers.
+Plain mode disables syntax highlighting while preserving terminal decorations and optional line numbering when displayed interactively.
 
 ```bash
 paw --plain src/main.rs
 ```
 
-This is useful when you want readable, unhighlighted output or need to process file contents through other command-line utilities.
+This is useful when you want unhighlighted output or need to process file contents through other command-line utilities.
 
 ## Pipeline Usage
 
-`paw` can send its output to other Unix command-line utilities.
+Paw supports Unix pipelines and can work with other command-line utilities.
+
+### Read from stdin
+
+```bash
+cat src/main.rs | paw
+```
 
 ### Display the first 20 lines
 
@@ -183,7 +203,29 @@ paw -p src/main.rs | grep "fn main"
 paw -p src/main.rs | head -20 | wc -l
 ```
 
-Plain mode is recommended when piping output because it avoids syntax-highlighting escape sequences.
+### Redirect output to a file
+
+```bash
+paw src/main.rs > output.txt
+```
+
+### Read redirected output
+
+```bash
+paw output.txt
+```
+
+### Terminal-aware output
+
+Paw automatically detects whether stdout is connected to a terminal.
+
+| Output destination | Behavior |
+|---|---|
+| Interactive terminal | Headers, separators, line numbers, and syntax highlighting |
+| Redirected file | Plain content without terminal decorations |
+| Unix pipeline | Plain content without terminal decorations |
+
+Use `-p` when you explicitly want to disable syntax highlighting, regardless of the output destination.
 
 ## Command Reference
 
@@ -196,11 +238,11 @@ Plain mode is recommended when piping output because it avoids syntax-highlighti
 | `-h`, `--help` | Display help information |
 | `-V`, `--version` | Display version information |
 
-**Arguments:** One or more file paths can be supplied.
+**Arguments:** Zero or more file paths can be supplied. When no files are supplied and stdin is piped, Paw reads from standard input.
 
 ## Error Handling
 
-`paw` reports file-reading errors to standard error (`stderr`).
+Paw reports file-reading errors to standard error (`stderr`).
 
 For example:
 
@@ -211,14 +253,12 @@ paw missing.txt
 Output:
 
 ```text
-paw: cannot read 'missing.txt': No such file or directory (os error 2)
+paw: cannot read 'missing.txt': No such file or directory
 ```
 
-When processing multiple files, `paw` continues reading the remaining files even if one or more files cannot be accessed.
+When processing multiple files, Paw continues reading the remaining files even if one or more files cannot be accessed.
 
 ### Exit Codes
-
-`paw` uses exit codes to communicate execution status to the operating system and other programs.
 
 | Exit code | Meaning |
 |---|---|
@@ -233,19 +273,6 @@ echo $?
 ```
 
 The program returns `1` because at least one file failed to load.
-
-## Output Behavior
-
-`paw` formats its output to make reading multiple files easier.
-
-- Displays the filename before its contents.
-- Uses separators to distinguish file output.
-- Adjusts separator width based on terminal dimensions.
-- Applies syntax highlighting to supported file types.
-- Supports plain output without syntax highlighting.
-- Displays file-reading errors separately from regular output.
-- Continues processing other files if one file cannot be read.
-- Returns an appropriate exit status after processing all supplied files.
 
 ## Building from Source
 
@@ -307,13 +334,14 @@ cargo clippy -- -D warnings
 
 ## Dependencies
 
-`paw` uses the following Rust crates:
+Paw uses the following Rust crates:
 
 - [Clap](https://crates.io/crates/clap) - Command-line argument parsing.
 - [terminal_size](https://crates.io/crates/terminal_size) - Terminal dimension detection.
 - [Syntect](https://crates.io/crates/syntect) - Syntax highlighting.
 - [two-face](https://crates.io/crates/two-face) - Additional syntax definitions and embedded themes.
 - [terminal-colorsaurus](https://crates.io/crates/terminal-colorsaurus) - Terminal color scheme detection.
+- [thiserror](https://crates.io/crates/thiserror) - Error type implementation.
 
 ## Contributing
 
@@ -322,7 +350,7 @@ Contributions, bug reports, and suggestions are welcome.
 1. Fork the repository.
 2. Create a new branch for your changes.
 3. Make your changes.
-4. Run the formatter and tests.
+4. Run the formatter, tests, and Clippy.
 5. Submit a pull request.
 
 For larger changes, consider opening an issue first to discuss the proposed changes.
