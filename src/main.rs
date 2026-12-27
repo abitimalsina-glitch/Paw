@@ -5,28 +5,31 @@ mod error;
 
 use clap::Parser;
 use cli::Cli;
-use file::read_file;
+use file::{read_file, read_stdin};
+use std::io::IsTerminal;
+use std::process::ExitCode;
 
 const RED: &str = "\x1b[31m";
 const RESET: &str = "\x1b[0m";
 
-use std::process::ExitCode;
-
 fn main() -> ExitCode {
-    // Parse command-line arguments and options.
     let cli = Cli::parse();
-
-    // Track whether any file operation fails.
     let mut failed = false;
 
-    // Process each input file independently.
-    for file_name in cli.files {
-        match read_file(&file_name, cli.number, cli.plain) {
-            Ok(()) => {}
+    if cli.files.is_empty() && !std::io::stdin().is_terminal() {
+        if let Err(error) = read_stdin(cli.number, cli.plain) {
+            eprintln!("{RED}paw: {error}{RESET}");
+            failed = true;
+        }
+    } else {
+        for file_name in cli.files {
+            match read_file(&file_name, cli.number, cli.plain) {
+                Ok(()) => {}
 
-            Err(error) => {
-                eprintln!("{RED}paw: {error}{RESET}");
-                failed = true;
+                Err(error) => {
+                    eprintln!("{RED}paw: {error}{RESET}");
+                    failed = true;
+                }
             }
         }
     }
