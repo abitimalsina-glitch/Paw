@@ -1,12 +1,18 @@
 mod cli;
 mod file;
 mod syntax;
+mod error;
 
 use clap::Parser;
 use cli::Cli;
 use file::read_file;
 
-fn main() {
+const RED: &str = "\x1b[31m";
+const RESET: &str = "\x1b[0m";
+
+use std::process::ExitCode;
+
+fn main() -> ExitCode {
     // Parse command-line arguments and options.
     let cli = Cli::parse();
 
@@ -15,13 +21,19 @@ fn main() {
 
     // Process each input file independently.
     for file_name in cli.files {
-        if !read_file(&file_name, cli.number, cli.plain) {
-            failed = true;
+        match read_file(&file_name, cli.number, cli.plain) {
+            Ok(()) => {}
+
+            Err(error) => {
+                eprintln!("{RED}paw: {error}{RESET}");
+                failed = true;
+            }
         }
     }
 
-    // Return a non-zero exit status if any operation failed.
     if failed {
-        std::process::exit(1);
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
     }
 }
