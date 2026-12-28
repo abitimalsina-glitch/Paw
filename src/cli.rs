@@ -1,5 +1,5 @@
-use clap::{builder::Styles, Parser, ColorChoice};
 use clap::builder::styling::{AnsiColor, Effects};
+use clap::{ColorChoice, Parser, builder::Styles};
 
 /// Command-line arguments for Paw.
 #[derive(Parser)]

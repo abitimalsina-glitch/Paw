@@ -16,8 +16,8 @@ pub fn read_file(
     number_nonblank: bool,
     plain: bool,
 ) -> Result<(), Error> {
-    let content = fs::read_to_string(file_name)
-        .map_err(|error| Error::from_io(file_name, error))?;
+    let content =
+        fs::read_to_string(file_name).map_err(|error| Error::from_io(file_name, error))?;
 
     print_content(
         &content,
@@ -42,13 +42,7 @@ pub fn read_stdin(
         .read_to_string(&mut content)
         .map_err(|error| Error::from_io("stdin", error))?;
 
-    print_content(
-        &content,
-        None,
-        show_line_numbers,
-        number_nonblank,
-        plain,
-    );
+    print_content(&content, None, show_line_numbers, number_nonblank, plain);
 
     Ok(())
 }

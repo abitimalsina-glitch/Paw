@@ -25,12 +25,7 @@ fn main() -> ExitCode {
     } else {
         // Process each file independently and continue after errors.
         for file_name in &cli.files {
-            match read_file(
-                file_name,
-                cli.number,
-                cli.number_nonblank,
-                cli.plain,
-            ) {
+            match read_file(file_name, cli.number, cli.number_nonblank, cli.plain) {
                 Ok(()) => {}
 
                 Err(error) => {

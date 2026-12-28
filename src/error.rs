@@ -42,7 +42,6 @@ pub enum Error {
     #[error("cannot read '{file_name}': Stale network file handle")]
     StaleNetworkFileHandle { file_name: String },
 
-
     #[error("cannot read '{file_name}': Operation not supported")]
     Unsupported { file_name: String },
 
@@ -58,53 +57,37 @@ impl Error {
         let file_name = file_name.to_owned();
 
         match error.kind() {
-            io::ErrorKind::NotFound =>
-                Self::FileNotFound { file_name },
+            io::ErrorKind::NotFound => Self::FileNotFound { file_name },
 
-            io::ErrorKind::PermissionDenied =>
-                Self::PermissionDenied { file_name },
+            io::ErrorKind::PermissionDenied => Self::PermissionDenied { file_name },
 
-            io::ErrorKind::IsADirectory =>
-                Self::IsADirectory { file_name },
+            io::ErrorKind::IsADirectory => Self::IsADirectory { file_name },
 
-            io::ErrorKind::NotADirectory =>
-                Self::NotADirectory { file_name },
+            io::ErrorKind::NotADirectory => Self::NotADirectory { file_name },
 
-            io::ErrorKind::InvalidData =>
-                Self::InvalidData { file_name },
+            io::ErrorKind::InvalidData => Self::InvalidData { file_name },
 
-            io::ErrorKind::InvalidInput =>
-                Self::InvalidInput { file_name },
+            io::ErrorKind::InvalidInput => Self::InvalidInput { file_name },
 
-            io::ErrorKind::Interrupted =>
-                Self::Interrupted { file_name },
+            io::ErrorKind::Interrupted => Self::Interrupted { file_name },
 
-            io::ErrorKind::UnexpectedEof =>
-                Self::UnexpectedEof { file_name },
+            io::ErrorKind::UnexpectedEof => Self::UnexpectedEof { file_name },
 
-            io::ErrorKind::StorageFull =>
-                Self::StorageFull { file_name },
+            io::ErrorKind::StorageFull => Self::StorageFull { file_name },
 
-            io::ErrorKind::ReadOnlyFilesystem =>
-                Self::ReadOnlyFilesystem { file_name },
+            io::ErrorKind::ReadOnlyFilesystem => Self::ReadOnlyFilesystem { file_name },
 
-            io::ErrorKind::FileTooLarge =>
-                Self::FileTooLarge { file_name },
+            io::ErrorKind::FileTooLarge => Self::FileTooLarge { file_name },
 
-            io::ErrorKind::ResourceBusy =>
-                Self::ResourceBusy { file_name },
+            io::ErrorKind::ResourceBusy => Self::ResourceBusy { file_name },
 
-            io::ErrorKind::StaleNetworkFileHandle =>
-                Self::StaleNetworkFileHandle { file_name },
+            io::ErrorKind::StaleNetworkFileHandle => Self::StaleNetworkFileHandle { file_name },
 
-            io::ErrorKind::Unsupported =>
-                Self::Unsupported { file_name },
+            io::ErrorKind::Unsupported => Self::Unsupported { file_name },
 
-            io::ErrorKind::OutOfMemory =>
-                Self::OutOfMemory { file_name },
+            io::ErrorKind::OutOfMemory => Self::OutOfMemory { file_name },
 
-            io::ErrorKind::Other =>
-                Self::Other { file_name },
+            io::ErrorKind::Other => Self::Other { file_name },
 
             _ => Self::Other { file_name },
         }
