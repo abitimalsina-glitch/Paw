@@ -14,9 +14,9 @@ Inspired by Unix `cat` and [`bat`](https://github.com/sharkdp/bat).
 
 `paw` is a lightweight terminal utility for reading and displaying file contents.
 
-It supports multiple files, syntax highlighting, optional line numbering, plain output, standard input, and Unix pipelines.
+It supports multiple files, syntax highlighting, line numbering, plain output, standard input, and Unix pipelines.
 
-With adaptive Catppuccin themes, `paw` automatically selects a suitable syntax highlighting theme based on your terminal's background.
+With adaptive Catppuccin themes, Paw automatically selects a suitable syntax highlighting theme based on your terminal's background.
 
 Paw also detects whether standard output is connected to a terminal. It automatically disables terminal decorations and syntax highlighting when output is redirected or piped, keeping command-line workflows clean.
 
@@ -27,6 +27,7 @@ Paw also detects whether standard output is connected to a terminal. It automati
 - **Multiple files:** Read multiple files in a single invocation.
 - **Standard input:** Read content from stdin, including Unix pipelines.
 - **Line numbering:** Display line numbers using `-n` or `--number`.
+- **Non-blank numbering:** Number only non-empty lines using `-b` or `--number-nonblank`.
 - **Plain output:** Disable syntax highlighting using `-p` or `--plain`.
 - **Combined options:** Combine short flags, such as `-np`.
 - **File headers:** Clearly identify files in terminal output.
@@ -80,6 +81,20 @@ Alternatively:
 ```bash
 paw --number hello.txt
 ```
+
+### Number non-empty lines
+
+```bash
+paw -b hello.txt
+```
+
+Alternatively:
+
+```bash
+paw --number-nonblank hello.txt
+```
+
+Unlike `-n`, this option skips blank lines when assigning line numbers.
 
 ### Disable syntax highlighting
 
@@ -231,10 +246,9 @@ Use `-p` when you explicitly want to disable syntax highlighting, regardless of 
 
 | Option | Description |
 |---|---|
-| `-n` | Display line numbers |
-| `--number` | Display line numbers |
-| `-p` | Disable syntax highlighting |
-| `--plain` | Disable syntax highlighting |
+| `-n`, `--number` | Display line numbers |
+| `-b`, `--number-nonblank` | Number non-empty lines only |
+| `-p`, `--plain` | Disable syntax highlighting |
 | `-h`, `--help` | Display help information |
 | `-V`, `--version` | Display version information |
 

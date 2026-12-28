@@ -1,9 +1,7 @@
 use std::path::Path;
 use std::sync::OnceLock;
-
 use syntect::easy::HighlightLines;
 use syntect::util::{LinesWithEndings, as_24_bit_terminal_escaped};
-
 use terminal_colorsaurus::{QueryOptions, ThemeMode, theme_mode};
 use two_face::theme::EmbeddedThemeName;
 
@@ -62,6 +60,5 @@ pub fn highlight_content(content: &str, file_name: &str) -> String {
         // Preserve the terminal's existing background color.
         output.push_str(&as_24_bit_terminal_escaped(&ranges, false));
     }
-
     output
 }

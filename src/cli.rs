@@ -28,4 +28,8 @@ pub struct Cli {
     /// Disable syntax highlighting and display plain file contents.
     #[arg(short = 'p', long = "plain")]
     pub plain: bool,
+
+    /// Display line numbers for non-empty lines only.
+    #[arg(short = 'b', long = "number-nonblank")]
+    pub number_nonblank: bool,
 }
