@@ -63,11 +63,7 @@ struct NumberingWriter<'a, W: Write> {
 }
 
 impl<'a, W: Write> NumberingWriter<'a, W> {
-    fn new(
-        inner: &'a mut W,
-        number_nonblank: bool,
-        is_terminal: bool,
-    ) -> Self {
+    fn new(inner: &'a mut W, number_nonblank: bool, is_terminal: bool) -> Self {
         Self {
             inner,
             line: Vec::new(),
@@ -83,11 +79,7 @@ impl<'a, W: Write> NumberingWriter<'a, W> {
 
         if !self.number_nonblank || !blank {
             if self.is_terminal {
-                write!(
-                    self.inner,
-                    "{GRAY}{}.{RESET}    ",
-                    self.line_number
-                )?;
+                write!(self.inner, "{GRAY}{}.{RESET}    ", self.line_number)?;
             } else {
                 write!(self.inner, "{}    ", self.line_number)?;
             }
@@ -140,11 +132,10 @@ pub fn read_file(
     number_nonblank: bool,
     plain: bool,
 ) -> Result<(), Error> {
-    let file = fs::File::open(file_name)
-        .map_err(|error| Error::from_io(file_name, error))?;
+    let file = fs::File::open(file_name).map_err(|error| Error::from_io(file_name, error))?;
 
     display_content(
-        BufReader::new(file),
+        BufReader::with_capacity(128 * 1024, file),
         Some(file_name),
         show_line_numbers,
         number_nonblank,
@@ -180,8 +171,7 @@ fn display_content<R: BufRead>(
     let stdout = io::stdout();
     let is_terminal = stdout.is_terminal();
 
-    let mut output =
-        BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut output = BufWriter::with_capacity(128 * 1024, stdout.lock());
 
     let numbering = show_line_numbers || number_nonblank;
 
@@ -193,15 +183,10 @@ fn display_content<R: BufRead>(
     if !numbering && (!is_terminal || plain) {
         let mut tracked = LastByteReader::new(&mut reader);
 
-        io::copy(&mut tracked, &mut output)
-            .map_err(|error| Error::from_io(source, error))?;
+        io::copy(&mut tracked, &mut output).map_err(|error| Error::from_io(source, error))?;
 
-        if is_terminal
-            && tracked.last_byte.is_some()
-            && tracked.last_byte != Some(b'\n')
-        {
-            writeln!(output)
-                .map_err(|error| Error::from_io("stdout", error))?;
+        if is_terminal && tracked.last_byte.is_some() && tracked.last_byte != Some(b'\n') {
+            writeln!(output).map_err(|error| Error::from_io("stdout", error))?;
         }
 
         if is_terminal && file_name.is_some() {
@@ -216,17 +201,10 @@ fn display_content<R: BufRead>(
     // Highlight terminal output unless plain mode is enabled.
     if is_terminal && !plain {
         if numbering {
-            let mut numbered_output = NumberingWriter::new(
-                &mut output,
-                number_nonblank,
-                is_terminal,
-            );
+            let mut numbered_output =
+                NumberingWriter::new(&mut output, number_nonblank, is_terminal);
 
-            highlight_reader(
-                &mut reader,
-                &mut numbered_output,
-                file_name.unwrap_or(""),
-            )
+            highlight_reader(&mut reader, &mut numbered_output, file_name.unwrap_or(""))
                 .map_err(|error| Error::from_io(source, error))?;
 
             numbered_output
@@ -235,18 +213,11 @@ fn display_content<R: BufRead>(
         } else {
             let mut tracked = LastByteReader::new(&mut reader);
 
-            highlight_reader(
-                &mut tracked,
-                &mut output,
-                file_name.unwrap_or(""),
-            )
+            highlight_reader(&mut tracked, &mut output, file_name.unwrap_or(""))
                 .map_err(|error| Error::from_io(source, error))?;
 
-            if tracked.last_byte.is_some()
-                && tracked.last_byte != Some(b'\n')
-            {
-                writeln!(output)
-                    .map_err(|error| Error::from_io("stdout", error))?;
+            if tracked.last_byte.is_some() && tracked.last_byte != Some(b'\n') {
+                writeln!(output).map_err(|error| Error::from_io("stdout", error))?;
             }
         }
     } else {
@@ -299,10 +270,7 @@ fn write_body(
 
         if numbering && !(number_nonblank && blank) {
             if is_terminal {
-                write!(
-                    output,
-                    "{GRAY}{line_number}.{RESET}    "
-                )
+                write!(output, "{GRAY}{line_number}.{RESET}    ")
                     .map_err(|error| Error::from_io("stdout", error))?;
             } else {
                 write!(output, "{line_number}    ")
@@ -317,12 +285,8 @@ fn write_body(
             .map_err(|error| Error::from_io("stdout", error))?;
     }
 
-    if is_terminal
-        && last_byte.is_some()
-        && last_byte != Some(b'\n')
-    {
-        writeln!(output)
-            .map_err(|error| Error::from_io("stdout", error))?;
+    if is_terminal && last_byte.is_some() && last_byte != Some(b'\n') {
+        writeln!(output).map_err(|error| Error::from_io("stdout", error))?;
     }
 
     Ok(())
@@ -334,17 +298,11 @@ fn is_blank(line: &[u8]) -> bool {
 }
 
 /// Prints the filename header.
-fn print_header(
-    output: &mut impl Write,
-    file_name: Option<&str>,
-) -> Result<(), Error> {
+fn print_header(output: &mut impl Write, file_name: Option<&str>) -> Result<(), Error> {
     if let Some(file_name) = file_name {
         print_separator(output)?;
 
-        writeln!(
-            output,
-            "File Name: {BOLD}{file_name}{RESET}"
-        )
+        writeln!(output, "File Name: {BOLD}{file_name}{RESET}")
             .map_err(|error| Error::from_io("stdout", error))?;
 
         print_separator(output)?;

@@ -1,7 +1,6 @@
-use std::io::{self, BufRead, BufWriter, Write};
+use std::io::{self, BufRead, Write};
 use std::path::Path;
 use std::str;
-
 use std::sync::OnceLock;
 
 use syntect::easy::HighlightLines;
@@ -30,30 +29,18 @@ fn syntax_set() -> &'static SyntaxSet {
 fn theme() -> &'static Theme {
     static THEME: OnceLock<Theme> = OnceLock::new();
 
-    THEME.get_or_init(|| {
-        two_face::theme::extra()
-            .get(detect_theme())
-            .clone()
-    })
+    THEME.get_or_init(|| two_face::theme::extra().get(detect_theme()).clone())
 }
 
 /// Writes a combined ANSI sequence for a syntax style.
-fn write_style<W: Write>(
-    output: &mut W,
-    style: Style,
-) -> io::Result<()> {
+fn write_style<W: Write>(output: &mut W, style: Style) -> io::Result<()> {
     let foreground = style.foreground;
     let background = style.background;
 
     write!(
         output,
         "\x1b[0;38;2;{};{};{};48;2;{};{};{}",
-        foreground.r,
-        foreground.g,
-        foreground.b,
-        background.r,
-        background.g,
-        background.b,
+        foreground.r, foreground.g, foreground.b, background.r, background.g, background.b,
     )?;
 
     if style.font_style.contains(FontStyle::BOLD) {
@@ -94,8 +81,6 @@ pub fn highlight_reader<R: BufRead, W: Write>(
         .and_then(|extension| extension.to_str())
         .unwrap_or("");
 
-    let mut output = BufWriter::with_capacity(64 * 1024, output);
-
     // Resolve syntax using the filename first, then its extension.
     let syntax = syntaxes
         .find_syntax_by_name(name)
@@ -103,7 +88,7 @@ pub fn highlight_reader<R: BufRead, W: Write>(
 
     // Unknown file types do not need syntax highlighting.
     let Some(syntax) = syntax else {
-        io::copy(reader, &mut output)?;
+        io::copy(reader, output)?;
         return output.flush();
     };
 
@@ -127,12 +112,7 @@ pub fn highlight_reader<R: BufRead, W: Write>(
 
         let ranges = highlighter
             .highlight_line(text, syntaxes)
-            .map_err(|error| {
-                io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    error.to_string(),
-                )
-            })?;
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()))?;
 
         let mut current_style: Option<Style> = None;
 
@@ -142,7 +122,7 @@ pub fn highlight_reader<R: BufRead, W: Write>(
             }
 
             if current_style != Some(style) {
-                write_style(&mut output, style)?;
+                write_style(output, style)?;
                 current_style = Some(style);
             }
 
